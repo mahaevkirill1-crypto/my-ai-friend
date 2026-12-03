@@ -366,7 +366,20 @@
     #admin-panel { background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); z-index: 999; align-items: center; justify-content: center; }
 
     /* SUPPORT MODAL */
-    #del-modal { align-items: center; justify-content: center; padding: 16px; z-index: 85; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
+    /* серверная часть проекта: карточки файлов и просмотр */
+.vis-files { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.vf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--cl-card, #1C1C1F); border: 1px solid var(--ui-line-hi, rgba(255,255,255,.14)); }
+.vf-row .vf-ico { flex: none; display: flex; color: var(--ui-tx-lo); }
+.vf-row .vf-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.vf-row .vf-meta b { font: 600 14px 'Manrope', system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vf-row .vf-meta i { font: 500 12px 'Manrope', system-ui, sans-serif; font-style: normal; color: var(--ui-tx-lo); }
+.vf-row .vf-act { display: flex; gap: 6px; width: 100%; }
+.vf-row button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 2px; border-radius: 10px; border: 1px solid var(--ui-line-hi, rgba(255,255,255,.14)); background: none; color: inherit; font: 600 11.5px 'Manrope', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.vf-row button:active { opacity: .6; }
+#srv-modal { align-items: center; justify-content: center; padding: 14px; z-index: 86; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
+#srv-modal .dialog { max-width: 520px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; }
+#srv-modal pre { margin: 10px 0; padding: 12px; border-radius: 12px; background: #0f1012; border: 1px solid var(--ui-line-hi, rgba(255,255,255,.14)); overflow: auto; max-height: 56vh; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; user-select: text; -webkit-user-select: text; }
+#del-modal { align-items: center; justify-content: center; padding: 16px; z-index: 85; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
 #del-modal .dialog { max-width: 360px; max-height: 88vh; overflow-y: auto; }
 #del-modal .dl-h { margin: 14px 0 6px; font: 700 12px 'Manrope', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-tx-lo); }
 #del-modal ul { list-style: none; margin: 0; padding: 0; }
@@ -2131,6 +2144,17 @@ body.light-theme #mode-pill .mp-glow{background:radial-gradient(closest-side,rgb
   </div>
 </div>
 
+<div id="srv-modal" class="overlay" role="dialog" aria-modal="true" aria-label="Файл проекта">
+  <div class="dialog">
+    <h3 id="srv-title">main.py</h3>
+    <pre id="srv-code"></pre>
+    <div class="btns">
+      <button class="txtbtn" id="srv-copy">Копировать</button>
+      <button class="txtbtn" id="srv-dl">Скачать</button>
+      <button class="txtbtn on" id="srv-close">Закрыть</button>
+    </div>
+  </div>
+</div>
 <div id="del-modal" class="overlay" role="dialog" aria-modal="true" aria-label="Удалить мои данные">
   <div class="dialog">
     <h3>Удалить мои данные?</h3>
@@ -2698,6 +2722,7 @@ function visCardFill(vis, visual){
     vis._card.classList.remove('busy');
     vis._name.textContent = visTitle(visual);
     vis._kind.textContent = visual && visual.type === 'svg' ? 'SVG · нажми, чтобы открыть' : 'Сайт · нажми, чтобы открыть';
+    if (vis._bar && visual && Array.isArray(visual.files) && visual.files.length) renderFileCards(vis, visual.files);   // живая сборка: карточка и кнопки уже на месте
 }
 function attachVis(row, msg, visual, opts){
     opts = opts || {};
@@ -2712,6 +2737,7 @@ function attachVis(row, msg, visual, opts){
     bar.innerHTML = '<button type="button" class="txtbtn vis-open" data-vis="open">' + CODE_ICON.replace('width="22" height="22"', 'width="18" height="18"') + '<span>Открыть</span></button>' + (visual.type === 'html' ? '<button type="button" class="txtbtn vis-edit" data-vis="edit">Править</button>' : '') + '<button type="button" class="txtbtn vis-more" data-vis="more" aria-label="Ещё" aria-haspopup="true">' + MORE_ICON + '</button>';
     if (opts.live) bar.style.display = 'none';
     vis.appendChild(card); vis.appendChild(bar); msg.appendChild(vis); vis._bar = bar;
+    if (!opts.live && visual && Array.isArray(visual.files) && visual.files.length) renderFileCards(vis, visual.files);
     return vis;
 }
 let bulkLoad = false, smoothUntil = 0;
@@ -2970,6 +2996,95 @@ $('vv-apply').addEventListener('click', () => {
     if (curVis.el && curVis.el._ifr) curVis.el._ifr.srcdoc = visDoc(curVis.v);
     saveHistory(); vvMode(false); toast('Изменения применены');
 });
+// ---- ZIP проекта и файлы серверной части ----
+const _crcT = (() => { const t = []; for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = _crcT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){   // files: [{ name, text }], без сжатия (stored): файлы небольшие
+    const enc = new TextEncoder(), parts = [], cd = [], d = new Date();
+    const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    let off = 0;
+    for (const f of files){
+        const nm = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data), sz = data.length;
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, tm, true); lh.setUint16(12, dt, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+        parts.push(new Uint8Array(lh.buffer), nm, data);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, tm, true); ch.setUint16(14, dt, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+        cd.push(new Uint8Array(ch.buffer), nm);
+        off += 30 + nm.length + sz;
+    }
+    const cdSize = cd.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+    return new Blob([...parts, ...cd, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+async function saveFile(file, fallbackToast){
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: file.name }); return; } }
+    catch (e){ if (e && e.name === 'AbortError') return; }
+    try {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        if (fallbackToast) toast(fallbackToast);
+    } catch (e){ toast('Не удалось скачать'); }
+}
+function reqsFor(files){
+    const code = files.filter(f => /\.py$/i.test(f.name)).map(f => f.text).join('\n'), r = ['fastapi', 'uvicorn'];
+    if (/python-multipart|\bForm\(|UploadFile|\bFile\(/.test(code)) r.push('python-multipart');
+    if (/\bhttpx\b/.test(code)) r.push('httpx');
+    if (/\baiofiles\b/.test(code)) r.push('aiofiles');
+    if (/\bjinja2\b|Jinja2Templates/i.test(code)) r.push('jinja2');
+    return r.join('\n') + '\n';
+}
+async function dlZip(v){
+    if (!v) return;
+    if (isLocked(v)){ lockedToast(); return; }
+    const isSvg = v.type === 'svg';
+    let full = await fetchCode(v); if (full === null) return;
+    full = stripWm(full);
+    if (!isSvg){
+        if (!/<!doctype/i.test(full)) full = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' + full;
+        if (!/charset\s*=/i.test(full)) full = full.replace(/<!doctype html>/i, '<!doctype html><meta charset="utf-8">');
+    }
+    const files = [{ name: isSvg ? 'image.svg' : 'index.html', text: full }];
+    (Array.isArray(v.files) ? v.files : []).forEach(f => { if (f && f.name && typeof f.code === 'string' && !files.some(x => x.name === f.name)) files.push({ name: f.name, text: f.code }); });
+    if (files.some(f => /\.py$/i.test(f.name))){
+        if (!files.some(f => f.name === 'requirements.txt')) files.push({ name: 'requirements.txt', text: reqsFor(files) });
+        files.push({ name: 'README.txt', text: 'Как запустить проект\n\nЛокально:\n  pip install -r requirements.txt\n  uvicorn main:app --reload\n\nНа Render (Web Service):\n  Build Command: pip install -r requirements.txt\n  Start Command: uvicorn main:app --host 0.0.0.0 --port $PORT\n' });
+    }
+    const zip = makeZip(files);
+    await saveFile(new File([zip], 'holo-project.zip', { type: 'application/zip' }), 'Если архив не скачался, открой файлы проекта по очереди и скопируй код');
+}
+function fmtSize(n){ return n < 1024 ? n + ' Б' : (n / 1024).toFixed(1) + ' КБ'; }
+const FILE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+function renderFileCards(vis, files){
+    const old = vis.querySelector('.vis-files'); if (old) old.remove();
+    if (!Array.isArray(files) || !files.length) return;
+    const box = document.createElement('div'); box.className = 'vis-files';
+    files.forEach((f, i) => {
+        const row = document.createElement('div'); row.className = 'vf-row';
+        row.innerHTML = '<span class="vf-ico">' + FILE_ICON + '</span><span class="vf-meta"><b></b><i></i></span>'
+            + '<span class="vf-act"><button type="button" data-vf="open" data-i="' + i + '">Открыть</button><button type="button" data-vf="copy" data-i="' + i + '">Копировать</button><button type="button" data-vf="dl" data-i="' + i + '">Скачать</button></span>';
+        row.querySelector('b').textContent = f.name; row.querySelector('i').textContent = 'Серверная часть · ' + fmtSize(new Blob([f.code]).size);
+        box.appendChild(row);
+    });
+    vis.appendChild(box); vis._files = files;
+}
+let srvFile = null;
+function srvOpen(f){ srvFile = f; $('srv-title').textContent = f.name; $('srv-code').textContent = f.code; $('srv-modal').classList.add('open'); }
+function srvClose(){ $('srv-modal').classList.remove('open'); srvFile = null; }
+function srvDownload(f){ saveFile(new File([f.code], f.name, { type: 'text/plain' }), 'Если файл не скачался, нажми «Копировать»'); }
+chatHistory.addEventListener('click', e => {
+    const b = e.target.closest('button[data-vf]'); if (!b) return;
+    const vis = b.closest('.vis'), f = vis && vis._files && vis._files[+b.dataset.i]; if (!f) return;
+    e.stopPropagation(); tap();
+    if (b.dataset.vf === 'open') srvOpen(f); else if (b.dataset.vf === 'copy') copyText(f.code, b); else srvDownload(f);
+}, true);
+$('srv-close').addEventListener('click', srvClose);
+$('srv-modal').addEventListener('click', e => { if (e.target === $('srv-modal')) srvClose(); });
+$('srv-copy').addEventListener('click', () => { if (srvFile) copyText(srvFile.code, $('srv-copy')); });
+$('srv-dl').addEventListener('click', () => { if (srvFile) srvDownload(srvFile); });
 async function dlVis(){
     if (!curVis) return;
     const v = curVis.v;
@@ -2991,6 +3106,8 @@ async function dlVis(){
         toast('Если файл не скачался, используй «Копировать код» в чате');
     } catch(e){ toast('Не удалось скачать'); }
 }
+$('vv-dl').insertAdjacentHTML('afterend', '<button id="vv-zip" type="button" role="menuitem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg><span>Скачать ZIP</span></button>');
+$('vv-zip').addEventListener('click', () => { vvMenuToggle(false); if (ED.on){ if (!isPro()){ lockedToast(); return; } edFinish(); } if (curVis) dlZip(curVis.v); });
 $('vv-dl').addEventListener('click', () => { vvMenuToggle(false); if (ED.on){ if (!isPro()){ lockedToast(); return; } edFinish(); } dlVis(); });
 $('vv-copy').addEventListener('click', () => {
     vvMenuToggle(false); if (!curVis) return;
@@ -3998,6 +4115,7 @@ visPop.innerHTML = '<button type="button" role="menuitem" data-a="editor"><svg v
     + '<button type="button" role="menuitem" data-a="publish"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6M5 21h14"/></svg><span>Опубликовать</span></button>'
     + '<button type="button" role="menuitem" data-a="dl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Скачать</span></button>';
 visPop.insertAdjacentHTML('beforeend', '<button type="button" role="menuitem" data-a="proj">'+'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'+' В проекты</button>');
+visPop.insertAdjacentHTML('beforeend', '<button type="button" role="menuitem" data-a="zip"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg><span>Скачать ZIP</span></button>');
 document.body.appendChild(visPop);
 let visPopFor = null;
 function visPopClose(){ visPop.classList.remove('open'); visPopFor = null; }
@@ -4027,6 +4145,7 @@ visPop.addEventListener('click', e => {
     else if (a === 'help'){ if (!isSending) sendMessage('Я только что сгенерировал проект. Расскажи пошагово, как мне его запустить'); }
     else if (a === 'proj'){ const r = ProjectsStore.add(localStorage, v); toast(r.ok ? (r.updated ? 'Проект обновлён в «Проекты»' : 'Добавлено в «Проекты»') : 'Не удалось сохранить: нет места на устройстве'); }
     else if (a === 'dl'){ curVis = { v, el: vis }; dlVis(); curVis = null; }  // dlVis читает curVis синхронно, до первого await
+    else if (a === 'zip') dlZip(v);
 });
 document.addEventListener('click', e => { if (visPopFor && !visPop.contains(e.target) && !e.target.closest('[data-vis="more"]')) visPopClose(); });
 chatHistory.addEventListener('scroll', visPopClose, { passive: true });
@@ -5330,7 +5449,7 @@ async function sendMessage(text, opts) {
             }
 
             const vis0 = data.visual; if (vis0 && vis0.type === 'html' && (String(vis0.code).length > 3000 || vis0.pid) && !PRO.active && PRO.trial){ PRO.trial = false; }
-            let vis = data.visual && typeof data.visual.code === 'string' && (data.visual.type === 'html' || data.visual.type === 'svg') ? { type: data.visual.type, code: data.visual.code, pid: data.visual.pid || undefined, noedit: data.visual.noedit ? true : undefined } : null;
+            let vis = data.visual && typeof data.visual.code === 'string' && (data.visual.type === 'html' || data.visual.type === 'svg') ? { type: data.visual.type, code: data.visual.code, pid: data.visual.pid || undefined, noedit: data.visual.noedit ? true : undefined, files: Array.isArray(data.visual.files) && data.visual.files.length ? data.visual.files.slice(0, 4).map(f => ({ name: String((f && f.name) || 'file.txt').slice(0, 40), code: String((f && f.code) || '').slice(0, 120000) })) : undefined } : null;
             let outText = data.text;
             if (!vis){ const ex = extractVis(data.text); if (ex){ vis = ex.vis; vis.x = 1; outText = ex.rest; } }
             // режим правки (diff): живого iframe не было, итог приходит целиком, поэтому заменяем черновой пузырь готовым
@@ -6453,9 +6572,20 @@ window.openReport=function(){A('rp').classList.add('open');A('rp-text').focus()}
 function rpClose(){A('rp').classList.remove('open');A('rp-text').value='';files=[];rpRender();A('rp-bar').style.width=0}
 A('rp-close').onclick=rpClose;A('rp-add').onclick=()=>A('rp-file').click();
 A('rp-files').onclick=e=>{const b=e.target.closest('[data-i]');if(b){files.splice(+b.dataset.i,1);rpRender()}};
-A('rp-file').onchange=e=>{for(const f of e.target.files){const v=f.type.startsWith('video'),p=f.type.startsWith('image');
- if(!v&&!p)toast('Только фото и видео');else if(files.length>=3)toast('Максимум 3 файла');else if(f.size>(v?45:10)*MB)toast((v?'Видео':'Фото')+' слишком большое');else files.push(f)}
- e.target.value='';rpRender()};
+async function rpShrink(f){   // фото с телефона бывает по 5-10 МБ (и HEIC): сжимаем до JPEG ~1600px, чтобы загрузка не обрывалась
+  try{const im=await loadImage(f),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+   if(blob&&blob.size<f.size||blob&&!/jpe?g|png/i.test(f.type))return new File([blob],(f.name||'photo').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}catch(e){}
+  return f}
+A('rp-file').onchange=async e=>{const list=[...e.target.files];e.target.value='';
+ for(const f0 of list){const v=f0.type.startsWith('video'),p=f0.type.startsWith('image');
+  if(!v&&!p){toast('Только фото и видео');continue}
+  if(files.length>=3){toast('Максимум 3 файла');continue}
+  const f=p?await rpShrink(f0):f0;
+  if(f.size>(v?45:10)*MB){toast((v?'Видео':'Фото')+' слишком большое');continue}
+  files.push(f)}
+ rpRender()};
 A('rp-send').onclick=()=>{const t=A('rp-text').value.trim();if(!t)return toast('Опиши проблему');const b=A('rp-send');b.disabled=true;b.textContent='Отправка…';
  const fd=new FormData();fd.append('init_data',tg.initData);fd.append('message',t);files.forEach(f=>fd.append('files',f));
  const x=new XMLHttpRequest();x.open('POST',BACKEND_URL+'/support/report');
@@ -6463,7 +6593,7 @@ A('rp-send').onclick=()=>{const t=A('rp-text').value.trim();if(!t)return toast('
  const end=()=>{b.disabled=false;b.textContent='Отправить'};
  x.onload=()=>{end();let j={};try{j=JSON.parse(x.responseText)}catch(e){}
   if(j.status==='ok'){toast('Отправлено, спасибо!');rpClose()}else toast(({too_often:'Подожди 30 секунд',too_big:'Файл слишком большой',bad_type:'Неподдерживаемый файл'})[j.reason]||'Ошибка отправки')};
- x.onerror=()=>{end();toast('Ошибка сети')};x.send(fd)};
+ x.timeout=120000;x.ontimeout=()=>{end();toast('Сервер долго не отвечает. Попробуй ещё раз')};x.onerror=()=>{end();toast('Нет связи с сервером. Попробуй ещё раз через минуту')};x.send(fd)};
 })();
 </script>
 
