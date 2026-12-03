@@ -366,7 +366,17 @@
     #admin-panel { background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); z-index: 999; align-items: center; justify-content: center; }
 
     /* SUPPORT MODAL */
-    #support-modal { align-items: center; justify-content: center; padding: 16px; z-index: 80; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
+    #del-modal { align-items: center; justify-content: center; padding: 16px; z-index: 85; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
+#del-modal .dialog { max-width: 360px; max-height: 88vh; overflow-y: auto; }
+#del-modal .dl-h { margin: 14px 0 6px; font: 700 12px 'Manrope', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-tx-lo); }
+#del-modal ul { list-style: none; margin: 0; padding: 0; }
+#del-modal li { position: relative; padding: 5px 0 5px 22px; font: 500 14px/1.4 'Manrope', system-ui, sans-serif; color: var(--ui-tx-hi); }
+#del-modal li::before { content: '✕'; position: absolute; left: 2px; top: 5px; font-size: 12px; color: #ff6b6b; }
+#del-modal .dl-keep li::before { content: '✓'; color: #6fd39a; }
+#del-modal .dl-warn { margin: 14px 0 0; font: 600 13px/1.4 'Manrope', system-ui, sans-serif; color: #ff8a8a; }
+:root:root body #del-modal .txtbtn.danger { background: #d64545; color: #fff; border: 0; box-shadow: none; }
+#del-modal .btns { margin-top: 18px; }
+#support-modal { align-items: center; justify-content: center; padding: 16px; z-index: 80; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
     #support-modal .dialog { max-width: 340px; }
     #support-modal textarea { width: 100%; height: 100px; background: rgba(0,0,0,0.2); border: 1px solid var(--ui-line); border-radius: 12px; color: var(--ui-tx-hi); padding: 10px; font: 14px 'Manrope', sans-serif; outline: none; resize: none; margin-bottom: 10px; }
     body.light-theme #support-modal textarea { background: #F8FAFC; }
@@ -1939,9 +1949,10 @@ body.light-theme #mode-pill .mp-glow{background:radial-gradient(closest-side,rgb
     <div class="st-grp">
       <div class="drow" data-keep="1"><button class="ibtn" id="snd-btn"></button><span>Звуки</span><span class="sw"><i></i></span></div>
       <div class="drow"><button class="ibtn" id="myproj-btn" aria-label="Мои проекты"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><span>Мои проекты</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
-      <div class="drow"><button class="ibtn" id="ex-btn" aria-label="Примеры работ"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button><span>Примеры работ</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="drow" style="display:none"><button class="ibtn" id="ex-btn" aria-label="Примеры работ"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button><span>Примеры работ</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="drow"><button class="ibtn" id="share-btn" aria-label="Поделиться"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button><span>Поделиться</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="drow"><button class="ibtn" id="support-btn" aria-label="Поддержка"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button><span>Поддержка</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="drow"><button class="ibtn" id="del-btn" aria-label="Удалить мои данные"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button><span>Удалить мои данные</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
     </div>
     <div class="st-sec">Внешний вид</div>
     <div class="st-grp st-th" id="st-th"><button type="button" class="th-opt" data-th="light"><span class="th-pv th-l"><i class="cd"></i><i class="ln" style="top:15px;width:34%"></i><i class="ln" style="top:23px;width:24%"></i><i class="dt"></i></span>Светлая</button><button type="button" class="th-opt" data-th="dark"><span class="th-pv th-d"><i class="cd"></i><i class="ln" style="top:15px;width:34%"></i><i class="ln" style="top:23px;width:24%"></i><i class="dt"></i></span>Тёмная</button></div>
@@ -2120,6 +2131,31 @@ body.light-theme #mode-pill .mp-glow{background:radial-gradient(closest-side,rgb
   </div>
 </div>
 
+<div id="del-modal" class="overlay" role="dialog" aria-modal="true" aria-label="Удалить мои данные">
+  <div class="dialog">
+    <h3>Удалить мои данные?</h3>
+    <div class="dl-h">Будет удалено</div>
+    <ul>
+      <li>Переписка с Holo Friend и история диалогов</li>
+      <li>Все проекты и сборки: сайты, игры, приложения</li>
+      <li>Загруженные фото и превью проектов</li>
+      <li>Сохранённые навыки</li>
+      <li>Статистика использования</li>
+      <li>Настройки и данные приложения на этом устройстве</li>
+    </ul>
+    <div class="dl-h">Останется</div>
+    <ul class="dl-keep">
+      <li>История платежей, тариф и остаток лимита</li>
+      <li>Служебные счётчики (защита от злоупотреблений)</li>
+      <li>Уже опубликованные сайты остаются в интернете. Чтобы удалить и их, напиши в поддержку</li>
+    </ul>
+    <p class="dl-warn">Это действие нельзя отменить.</p>
+    <div class="btns">
+      <button class="txtbtn" id="del-cancel">Отмена</button>
+      <button class="txtbtn danger" id="del-confirm">Удалить</button>
+    </div>
+  </div>
+</div>
 <div id="support-modal" class="overlay">
   <div class="dialog">
     <h3>Служба поддержки</h3>
@@ -2252,6 +2288,7 @@ const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt
 const hsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
 const svg = $('sv');
 const tg = window.Telegram && Telegram.WebApp;
+const PUBLISH_PAUSED = true;   // публикация сайтов временно отключена (вернуть: false и PUBLISH_ENABLED=1 на сервере)
 const tap = (k) => { try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} };
 
 let isFirstLoad = true;
@@ -4461,8 +4498,8 @@ var PW = (function(){
     const rowsFor = p => p.free
         ? [['Базовый доступ к генерациям', 1], ['Стандартная модель', 1], ['Ознакомительные функции', 1], ['Режим CODE', 0], ['Режим VIDEO', 0], ['Автопубликация', 0], ['Правка проекта с помощью ИИ', 0]]
         : p.id === 'start'
-        ? [[PL_FEAT.start[0], 1], ['Доступ к самой мощной модели', 0], ['Режим CODE', 0], ['Режим VIDEO', 0], ['Автопубликация', 1], ['Правка проекта с помощью ИИ', 1], ['', 1]]
-        : [[(PL_FEAT[p.id] || ['Расширенный объем генераций'])[0], 1], ['Доступ к самой мощной модели', 1], ['Режим CODE', 1], ['Режим VIDEO', 1], ['Автопубликация', 1], ['Правка проекта с помощью ИИ', 1], ['', 1]];
+        ? [[PL_FEAT.start[0], 1], ['Доступ к самой мощной модели', 0], ['Режим CODE', 0], ['Режим VIDEO', 0], (PUBLISH_PAUSED ? ['Автопубликация (временно недоступна)', 0] : ['Автопубликация', 1]), ['Правка проекта с помощью ИИ', 1], ['', 1]]
+        : [[(PL_FEAT[p.id] || ['Расширенный объем генераций'])[0], 1], ['Доступ к самой мощной модели', 1], ['Режим CODE', 1], ['Режим VIDEO', 1], (PUBLISH_PAUSED ? ['Автопубликация (временно недоступна)', 0] : ['Автопубликация', 1]), ['Правка проекта с помощью ИИ', 1], ['', 1]];
 
     function buildSeg(pl){
         seg.querySelectorAll('button').forEach(b => b.remove());
@@ -4609,7 +4646,7 @@ function openPro(){
     renderPro(); 
     refreshPro(); 
 }
-function closePro(){ if (proBox.dataset.gate === '1' && !PRO.active && !PRO.paid) return; proBox.classList.remove('open'); }
+function closePro(){ proBox.classList.remove('open'); }
 async function refreshPro(){
     if (!refOk()) return;
     try {
@@ -4705,9 +4742,7 @@ function openPayGate(){
     proBox.dataset.gate = '1';
     $('pro-title').textContent = 'Чтобы начать, оплати';
     $('pro-gate').hidden = false;
-    $('pro-close').style.display = 'none';
-    $('pro-later').style.display = 'none';
-    openPro();
+    openPro();   // правила Telegram: окно всегда можно закрыть, кнопки не прячем
 }
 function endPayGate(){
     if (proBox.dataset.gate !== '1') return;
@@ -4731,8 +4766,7 @@ function endPayGate(){
 
 // ---- ПУБЛИКАЦИЯ В NETLIFY (только платные тарифы) ----
 let publishBusy = false;
-// ВРЕМЕННО: публикация сайтов отключена из-за нагрузки. Включить обратно: PUBLISH_PAUSED = false (и PUBLISH_ENABLED=1 на сервере). Админу публикация доступна.
-const PUBLISH_PAUSED = true;
+// ВРЕМЕННО: публикация сайтов отключена из-за нагрузки (флаг PUBLISH_PAUSED вверху скрипта). Админу публикация доступна.
 const PUBLISH_PAUSED_TEXT = 'Из-за высокой нагрузки публикация сайтов на время отключена. Напиши боту в чат, и он поможет подключить публикацию самостоятельно.';
 function showPublishPaused(msg){
     if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
@@ -6093,6 +6127,29 @@ $('share-btn').addEventListener('click', () => {
 
 // ПОДДЕРЖКА
 $('support-btn').addEventListener('click', () => { tap(); openReport(); });
+
+// УДАЛЕНИЕ ДАННЫХ (требование Telegram: удалять данные по запросу пользователя)
+const delModal = $('del-modal'), delConfirm = $('del-confirm');
+function closeDelModal(){ delModal.classList.remove('open'); }
+async function deleteMyData(){
+    delConfirm.disabled = true; delConfirm.textContent = 'Удаляю...';
+    try {
+        const j = await tgPost('account/delete');
+        if (j && j.status === 'ok'){
+            try { localStorage.clear(); } catch (_) {}
+            try { sessionStorage.clear(); } catch (_) {}
+            closeDelModal(); toast('Данные удалены');
+            setTimeout(() => location.reload(), 700);
+            return;
+        }
+        toast('Не получилось удалить. Попробуй позже или напиши в поддержку');
+    } catch (_) { toast('Нет связи. Попробуй позже'); }
+    delConfirm.disabled = false; delConfirm.textContent = 'Удалить';
+}
+$('del-btn').addEventListener('click', () => { tap(); delModal.classList.add('open'); });
+$('del-cancel').addEventListener('click', closeDelModal);
+delModal.addEventListener('click', e => { if (e.target === delModal) closeDelModal(); });
+delConfirm.addEventListener('click', deleteMyData);
 $('support-cancel').addEventListener('click', () => { $('support-modal').classList.remove('open'); $('support-text').value = ''; });
 $('support-send').addEventListener('click', async () => {
     const text = $('support-text').value.trim();
