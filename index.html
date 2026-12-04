@@ -376,6 +376,17 @@
 .vf-row .vf-act { display: flex; gap: 6px; width: 100%; }
 .vf-row button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 2px; border-radius: 10px; border: 1px solid var(--ui-line-hi, rgba(255,255,255,.14)); background: none; color: inherit; font: 600 11.5px 'Manrope', system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
 .vf-row button:active { opacity: .6; }
+#tut { align-items: center; justify-content: center; padding: 16px; z-index: 84; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
+#tut .dialog { max-width: 380px; width: 100%; max-height: 90vh; overflow-y: auto; }
+#tut ol { margin: 10px 0 4px; padding: 0 0 0 20px; }
+#tut li { padding: 3px 0; font: 500 14px/1.45 'Manrope', system-ui, sans-serif; color: var(--ui-tx-hi); }
+#tut .tut-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); font: 500 13px/1.45 'Manrope', system-ui, sans-serif; color: var(--ui-tx-hi); }
+#tut .tut-note b { font-weight: 700; }
+#tut .tut-h { margin: 14px 0 8px; font: 700 12px 'Manrope', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-tx-lo); }
+#tut .tut-ideas { display: flex; flex-direction: column; gap: 8px; }
+#tut .tut-ideas button { width: 100%; text-align: left; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--ui-line-hi, rgba(255,255,255,.14)); background: none; color: inherit; font: 500 14px/1.35 'Manrope', system-ui, sans-serif; cursor: pointer; }
+#tut .tut-ideas button:active { opacity: .6; }
+#tut .btns { margin-top: 18px; }
 #srv-modal { align-items: center; justify-content: center; padding: 14px; z-index: 86; background: rgba(4,7,14,.82); backdrop-filter: blur(8px); }
 #srv-modal .dialog { max-width: 520px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; }
 #srv-modal pre { margin: 10px 0; padding: 12px; border-radius: 12px; background: #0f1012; border: 1px solid var(--ui-line-hi, rgba(255,255,255,.14)); overflow: auto; max-height: 56vh; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; user-select: text; -webkit-user-select: text; }
@@ -1874,7 +1885,7 @@ body.light-theme{background:var(--ui-bg-0)}
 </aside>
 <style>
 #mode-pill{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:41;display:flex;padding:3px;height:44px;box-sizing:border-box;border-radius:22px;background:rgba(118,122,135,.2);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
-#mode-pill .mp-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:19px;background:rgba(255,255,255,.16);transform:translateX(calc(var(--i,0)*100%));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#mode-pill .mp-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:19px;background:rgba(255,255,255,.16);transform:translateX(calc(var(--i,0)*100%));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 #mode-pill button{position:relative;z-index:1;width:64px;border:0;background:none;color:var(--ui-tx-mid,#9aa);font:600 13px 'Manrope',system-ui,sans-serif;border-radius:19px;-webkit-tap-highlight-color:transparent}
 #mode-pill button.on{color:var(--ui-tx-hi,#fff)}
 body.light-theme #mode-pill{border-color:rgba(0,0,0,.06)} body.light-theme #mode-pill .mp-thumb{background:rgba(0,0,0,.09)}
@@ -1919,7 +1930,7 @@ body.light-theme #proj-sheet .ps-box{background:rgba(244,245,249,.86);border-top
 body #mode-pill{isolation:isolate;height:48px;padding:4px;border-radius:999px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body #mode-pill::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:999px;background:var(--lg-plat);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 .5px 0 rgba(255,255,255,.15),inset 0 0 0 .5px rgba(255,255,255,.07),0 0 0 .5px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.25);transition:scale .3s var(--lg-spring)}
 body #mode-pill.pressing::before{scale:1.0355}
-body #mode-pill .mp-thumb{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--lg-lens);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.3),inset -1px -1px 1px -.5px rgba(255,255,255,.14),var(--lg-lens-sh);transform:translateX(calc(var(--i,0)*100% + var(--dx,0px)));transition:transform .35s cubic-bezier(.32,.72,0,1),scale .3s var(--lg-spring)}
+body #mode-pill .mp-thumb{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);border-radius:999px;background:var(--lg-lens);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.3),inset -1px -1px 1px -.5px rgba(255,255,255,.14),var(--lg-lens-sh);transform:translateX(calc(var(--i,0)*100% + var(--dx,0px)));transition:transform .35s cubic-bezier(.32,.72,0,1),scale .3s var(--lg-spring)}
 body #mode-pill.pressing .mp-thumb{scale:1.04 1.06}
 body #mode-pill.dragging .mp-thumb{transition:scale .3s var(--lg-spring)}
 body #mode-pill .mp-clip{position:absolute;inset:0;border-radius:999px;overflow:hidden;pointer-events:none;z-index:0}
@@ -1940,7 +1951,7 @@ body.light-theme #mode-pill .mp-glow{background:radial-gradient(closest-side,rgb
 :root:root body.light-theme #hist-btn{background:var(--lg-plat)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 16px -4px rgba(0,0,0,.18)!important}
 @media (prefers-reduced-motion:reduce){body #mode-pill .mp-thumb,body #mode-pill::before{transition-duration:.01s}}
 </style>
-<div id="mode-pill" role="tablist" aria-label="Режим" style="--i:0"><span class="mp-thumb"></span><span class="mp-clip"><span class="mp-glow"></span></span><button type="button" role="tab" class="on" data-mode="chat">Chat</button><button type="button" role="tab" data-mode="video">Video</button><button type="button" role="tab" data-mode="code">Code</button></div>
+<div id="mode-pill" role="tablist" aria-label="Режим" style="--i:0"><span class="mp-thumb"></span><span class="mp-clip"><span class="mp-glow"></span></span><button type="button" role="tab" class="on" data-mode="chat">Chat</button><button type="button" role="tab" data-mode="code">Code</button></div>
 <div id="mode-gate"><b id="mg-title"></b><p id="mg-text"></p><button type="button" class="st-pill" id="mg-btn">Купить PRO</button></div>
 <div id="topbar">
   <button class="ibtn" id="menu-btn" aria-label="Меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -2144,6 +2155,24 @@ body.light-theme #mode-pill .mp-glow{background:radial-gradient(closest-side,rgb
   </div>
 </div>
 
+<div id="tut" class="overlay" role="dialog" aria-modal="true" aria-label="Как начать">
+  <div class="dialog">
+    <h3>Создай свой первый сайт</h3>
+    <ol>
+      <li>Опиши идею своими словами: какой сайт нужен и для кого.</li>
+      <li>Нажми отправить и подожди немного.</li>
+      <li>Получи готовый сайт и дорабатывай его в чате.</li>
+    </ol>
+    <p class="tut-note"><b>Есть редактор.</b> Открой проект и нажми «Редактор»: блоки, цвета и тексты можно менять вручную, без ИИ.</p>
+    <div class="tut-h">Попробуй, например</div>
+    <div class="tut-ideas">
+      <button type="button" data-idea="Сделай сайт для мастера маникюра">Сайт для мастера маникюра</button>
+      <button type="button" data-idea="Сделай сайт для тату салона">Сайт для тату салона</button>
+      <button type="button" data-idea="Сделай сайт для барбершопа">Сайт для барбершопа</button>
+    </div>
+    <div class="btns"><button class="txtbtn on" id="tut-ok">Понятно</button></div>
+  </div>
+</div>
 <div id="srv-modal" class="overlay" role="dialog" aria-modal="true" aria-label="Файл проекта">
   <div class="dialog">
     <h3 id="srv-title">main.py</h3>
@@ -4288,7 +4317,7 @@ function applyModeGate(){
     if (g){ $('mg-title').textContent = g.title; $('mg-text').textContent = g.text; const b = $('mg-btn'); b.style.display = g.btn ? '' : 'none'; if (g.btn) b.textContent = g.btn; }
     document.body.classList.toggle('mode-locked', !!g);
     document.body.classList.toggle('mode-code', appMode === 'code' && !g);
-    pill.style.setProperty('--i', ['chat', 'video', 'code'].indexOf(appMode));
+    pill.style.setProperty('--i', ['chat', 'code'].indexOf(appMode));
     pill.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === appMode));
 }
 function setMode(m, quiet){
@@ -4309,12 +4338,12 @@ $('mode-pill').addEventListener('click', e => { const b = e.target.closest('butt
 
 // Liquid Glass: можно тянуть линзу пальцем между Chat / Video / Code
 (function(){
-    const pill = $('mode-pill'), glow = pill.querySelector('.mp-glow'), modes = ['chat','video','code'];
+    const pill = $('mode-pill'), glow = pill.querySelector('.mp-glow'), modes = ['chat','code'];
     let down = false, moved = false, startX = 0, startI = 0, w = 0;
     function setGlow(x){ const r = pill.getBoundingClientRect(); glow.style.left = Math.max(0, Math.min(r.width, x - r.left)) + 'px'; }
     pill.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        down = true; moved = false; startX = e.clientX; w = (pill.clientWidth - 8) / 3; startI = modes.indexOf(appMode);
+        down = true; moved = false; startX = e.clientX; w = (pill.clientWidth - 8) / 2; startI = modes.indexOf(appMode);
         pill.classList.add('pressing'); setGlow(e.clientX);
     });
     pill.addEventListener('pointermove', e => {
@@ -4322,14 +4351,14 @@ $('mode-pill').addEventListener('click', e => { const b = e.target.closest('butt
         setGlow(e.clientX);
         const dx = e.clientX - startX;
         if (!moved && Math.abs(dx) > 6){ moved = true; pill.classList.add('dragging'); try { pill.setPointerCapture(e.pointerId); } catch (_) {} }
-        if (moved) pill.style.setProperty('--dx', Math.max(-startI * w, Math.min((2 - startI) * w, dx)) + 'px');
+        if (moved) pill.style.setProperty('--dx', Math.max(-startI * w, Math.min((1 - startI) * w, dx)) + 'px');
     });
     function end(){
         if (!down) return;
         down = false; pill.classList.remove('pressing');
         if (!moved) return;
         const dx = parseFloat(pill.style.getPropertyValue('--dx')) || 0;
-        const idx = Math.max(0, Math.min(2, Math.round(startI + dx / w)));
+        const idx = Math.max(0, Math.min(1, Math.round(startI + dx / w)));
         pill.classList.remove('dragging'); pill.style.setProperty('--dx', '0px');
         if (modes[idx] !== appMode) setMode(modes[idx]);
     }
@@ -4337,6 +4366,7 @@ $('mode-pill').addEventListener('click', e => { const b = e.target.closest('butt
 })();
 $('mg-btn').addEventListener('click', () => openPro());
 function addModeSuggestBtn(m){
+    if (m === 'video') return;   // вкладки Video нет
     const last = chatHistory.lastElementChild, msg = last && last.querySelector('.message'); if (!msg) return;
     const bar = document.createElement('div'); bar.className = 'vis-bar';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'txtbtn'; b.textContent = m === 'code' ? 'Открыть Code' : 'Открыть Video';
@@ -4615,10 +4645,10 @@ var PW = (function(){
         return (g ? [] : [{ id: 'free', title: 'Free', free: true }]).concat(plans);
     };
     const rowsFor = p => p.free
-        ? [['Базовый доступ к генерациям', 1], ['Стандартная модель', 1], ['Ознакомительные функции', 1], ['Режим CODE', 0], ['Режим VIDEO', 0], ['Автопубликация', 0], ['Правка проекта с помощью ИИ', 0]]
+        ? [['Базовый доступ к генерациям', 1], ['Стандартная модель', 1], ['Ознакомительные функции', 1], ['Режим CODE', 0], ['Автопубликация', 0], ['Правка проекта с помощью ИИ', 0]]
         : p.id === 'start'
-        ? [[PL_FEAT.start[0], 1], ['Доступ к самой мощной модели', 0], ['Режим CODE', 0], ['Режим VIDEO', 0], (PUBLISH_PAUSED ? ['Автопубликация (временно недоступна)', 0] : ['Автопубликация', 1]), ['Правка проекта с помощью ИИ', 1], ['', 1]]
-        : [[(PL_FEAT[p.id] || ['Расширенный объем генераций'])[0], 1], ['Доступ к самой мощной модели', 1], ['Режим CODE', 1], ['Режим VIDEO', 1], (PUBLISH_PAUSED ? ['Автопубликация (временно недоступна)', 0] : ['Автопубликация', 1]), ['Правка проекта с помощью ИИ', 1], ['', 1]];
+        ? [[PL_FEAT.start[0], 1], ['Доступ к самой мощной модели', 0], ['Режим CODE', 0], (PUBLISH_PAUSED ? ['Автопубликация (временно недоступна)', 0] : ['Автопубликация', 1]), ['Правка проекта с помощью ИИ', 1], ['', 1]]
+        : [[(PL_FEAT[p.id] || ['Расширенный объем генераций'])[0], 1], ['Доступ к самой мощной модели', 1], ['Режим CODE', 1], (PUBLISH_PAUSED ? ['Автопубликация (временно недоступна)', 0] : ['Автопубликация', 1]), ['Правка проекта с помощью ИИ', 1], ['', 1]];
 
     function buildSeg(pl){
         seg.querySelectorAll('button').forEach(b => b.remove());
@@ -5455,6 +5485,7 @@ async function sendMessage(text, opts) {
             // режим правки (diff): живого iframe не было, итог приходит целиком, поэтому заменяем черновой пузырь готовым
             if (live && vis && !live.vis){ if (live.row.parentNode) live.row.parentNode.removeChild(live.row); live = null; }
             if (live) liveFinish(live, outText, vis); else addToHistory(outText, 'bot', undefined, null, vis, true);
+    if (vis && vis.type === 'html' && String(vis.code || '').length > 1500 && window.showChannelPromo) window.showChannelPromo();   // окно канала только после реальной сборки
             if (Array.isArray(data.choices) && data.choices.length) addChoices(data.choices, text);
             if (data.imported && vis) setEditTarget(vis);  // после импорта следующее сообщение — правка этого проекта
             if (!silent) chatHistoryForServer.push({ sender: 'user', text: shown, img: imgInfo || undefined, file: fileInfo || undefined });
@@ -6878,7 +6909,7 @@ function hsThinkEnd(row){row.remove()}
 
 <!-- ===== СТАРТОВЫЙ ЭКРАН: что умеет бот + кнопка «Начать» ===== -->
 <style id="nm-css">
-#ch{position:fixed;inset:0;z-index:950;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 28px max(28px,env(safe-area-inset-bottom));background:var(--ui-bg-0,#1E1F22);color:#fff;text-align:center;transition:opacity .3s ease}
+#ch{position:fixed;inset:0;z-index:950;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 28px max(28px,env(safe-area-inset-bottom));background:rgba(10,10,12,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;text-align:center;transition:opacity .3s ease}
 #ch.open{display:flex}
 #ch.out{opacity:0;pointer-events:none}
 #ch>*:not(#_){opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.9,.3,1)}
@@ -6917,8 +6948,8 @@ function hsThinkEnd(row){row.remove()}
 </style>
 <div id="ch" role="dialog" aria-modal="true" aria-label="Подписка на канал">
   <div class="ch-ico" aria-hidden="true"><span class="em">📣</span></div>
-  <h2 class="ch-title">Наш новостной канал</h2>
-  <p class="ch-sub">Первым узнавай о новых функциях, обновлениях и улучшениях. Всё важное о Holo Friend в одном месте.</p>
+  <h2 class="ch-title">Понравилась сборка?</h2>
+  <p class="ch-sub">Заходи в наш канал с новостями: там новые функции, обновления и идеи, что ещё можно создать.</p>
   <button class="ch-btn" id="ch-go" type="button">Подписаться</button>
   <button class="ch-later" id="ch-later" type="button">Позже</button>
 </div>
@@ -6979,7 +7010,29 @@ function hsThinkEnd(row){row.remove()}
   const CHANNEL_URL = 'https://t.me/HoloFriend0';
   const chEl = document.getElementById('ch');
   function chClose(){ if (!chEl) return; chEl.classList.add('out'); setTimeout(() => chEl.classList.remove('open', 'show', 'out'), 320); }
-  function chOpen(){ if (!chEl) return; chEl.classList.add('open'); setTimeout(() => chEl.classList.add('show'), 380); }   // фон встаёт под стартовым экраном, содержимое проявляется после него
+  function chOpen(){ if (!chEl) return; chEl.classList.add('open'); setTimeout(() => chEl.classList.add('show'), 60); }
+  // окно канала показываем один раз, через пару секунд после первой удачной сборки; если сборки не было (отказ, ошибка, нет доступа), окна нет
+  window.showChannelPromo = function(){
+    try { if (localStorage.getItem('hf_ch_promo')) return; } catch (_) {}
+    setTimeout(() => {
+      if (document.querySelector('.overlay.open, #pro.open, #visview.open, #ch.open')) return;   // не перебиваем другие окна, покажем в следующий раз
+      try { localStorage.setItem('hf_ch_promo', '1'); } catch (_) {}
+      chOpen();
+    }, 2500);
+  };
+  // обучающее окно «Создай свой первый сайт»: один раз сразу после «Начать»
+  const tutEl = document.getElementById('tut');
+  function tutClose(){ if (tutEl) tutEl.classList.remove('open'); }
+  function tutOpen(){ if (!tutEl) return; try { if (localStorage.getItem('hf_tut')) return; localStorage.setItem('hf_tut', '1'); } catch (_) {} tutEl.classList.add('open'); }
+  if (tutEl){
+    document.getElementById('tut-ok').addEventListener('click', tutClose);
+    tutEl.addEventListener('click', e => { if (e.target === tutEl) tutClose(); });
+    tutEl.querySelectorAll('[data-idea]').forEach(b => b.addEventListener('click', () => {
+      tutClose();
+      const ta = document.getElementById('user-input');
+      if (ta){ ta.value = b.dataset.idea; ta.dispatchEvent(new Event('input', { bubbles: true })); try { ta.focus(); } catch (_) {} }
+    }));
+  }
   if (chEl){
     document.getElementById('ch-later').addEventListener('click', chClose);
     document.getElementById('ch-go').addEventListener('click', () => {
@@ -6994,7 +7047,7 @@ function hsThinkEnd(row){row.remove()}
     try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); } catch (_) {}
     el.classList.add('fade');
     try { if (typeof gateOn === 'function' && gateOn()) openPayGate(); } catch (_) {}   // окно оплаты (выключено: PAY_GATE = false)
-    chOpen();
+    setTimeout(tutOpen, 520);   // после «Начать» сначала обучающее окно, окно канала только после первой удачной сборки
     setTimeout(() => { el.classList.remove('open'); el.classList.remove('fade'); }, 480);
   }
   document.getElementById('nm-go').addEventListener('click', start);
