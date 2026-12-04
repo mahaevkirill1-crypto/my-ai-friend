@@ -2325,7 +2325,7 @@ if (tg) {
     tg.onEvent('viewportChanged', e => { onViewportLive(!!(e && e.isStateStable)); });
 }
 
-const BACKEND_URL = 'https://ai-friend-brain.onrender.com';
+const BACKEND_URL = 'https://my-ai-friend-server.onrender.com';   // сервер во Frankfurt (раньше: ai-friend-brain.onrender.com)
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
