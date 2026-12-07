@@ -6976,7 +6976,7 @@ function hsThinkEnd(row){row.remove()}
   function cycle(){ if (done) return; morph(WORDS[i % WORDS.length]); i++; timer = setTimeout(cycle, 1900); }
 
   // окно «Подпишись на канал»: один раз, сразу после «Начать»
-  const CHANNEL_URL = 'https://t.me/HoloFriend0';
+  const CHANNEL_URL = 'https://t.me/HoloFriendNews';
   const chEl = document.getElementById('ch');
   function chClose(){ if (!chEl) return; chEl.classList.add('out'); setTimeout(() => chEl.classList.remove('open', 'show', 'out'), 320); }
   function chOpen(){ if (!chEl) return; chEl.classList.add('open'); setTimeout(() => chEl.classList.add('show'), 380); }   // фон встаёт под стартовым экраном, содержимое проявляется после него
