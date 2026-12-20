@@ -2388,6 +2388,7 @@ body #mode-pill button{width:76px!important;font-size:14px!important}
   <div class="a2st" id="a2-st">Загрузка…</div>
   <div class="a2t" id="a2-tabs">
     <button class="txtbtn on" data-t="users">Пользователи</button>
+    <button class="txtbtn" data-t="grant">Тарифы</button>
     <button class="txtbtn" data-t="bc">Рассылка</button>
     <button class="txtbtn" data-t="ban">Баны</button>
     <button class="txtbtn" data-t="sus">Подозрительные</button>
@@ -6747,12 +6748,34 @@ window.openAdmin=function(){A('a2').classList.add('open');setTab('users');clearI
 window.closeAdmin=function(){clearInterval(tmr);clearInterval(pollT);A('a2').classList.remove('open')};
 function setTab(t){tab=t;off=0;armed=false;clearInterval(pollT);
  A('a2-tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- ({users:vUsers,bc:vBc,ban:vBan,sus:vSus})[t]()}
+ ({users:vUsers,grant:vGrant,bc:vBc,ban:vBan,sus:vSus})[t]()}
 A('a2-tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 async function doBan(id,un){const r=await call(un?'admin/unban':'admin/ban',{user_id:id,reason:(A('bn-r')||{}).value||''});
  if(r.status==='ok'){toast(un?'Разбанен: '+id:'Забанен: '+id);setTab(tab)}else toast(r.reason==='self'?'Себя нельзя':'Не вышло')}
 window.__a2ban=doBan;
-function row(u){return `<div class="a2r"><div class="i"><b onclick="navigator.clipboard&&navigator.clipboard.writeText('${u.id}');toast('ID скопирован')">${u.id}</b>${u.pro?'<span class="a2g" style="color:#e8c36a">PRO</span>':''}${u.banned?'<span class="a2g" style="color:#f66">БАН</span>':''}<div class="m">был: ${ago(u.seen)} · с нами: ${u.first?ago(u.first):'—'}</div></div><button class="txtbtn" onclick="__a2ban(${u.id},${u.banned})">${u.banned?'Разбан':'Бан'}</button></div>`}
+const PN={now:'NOW',pro:'Pro',pro_plus:'Pro Plus',maximum:'Maximum'};
+let gplan='pro',gid='';
+window.__a2gift=function(id){gid=String(id);setTab('grant')};
+function vGrant(){
+ body.innerHTML=`<div class="m" style="margin-bottom:8px">Единицы лимита и срок суммируются с текущим тарифом человека. Более высокий тариф не понижается.</div>
+<div class="a2row"><button class="txtbtn" data-p="now">NOW</button><button class="txtbtn" data-p="pro">Pro</button></div>
+<div class="a2row"><button class="txtbtn" data-p="pro_plus">Pro Plus</button><button class="txtbtn" data-p="maximum">Maximum</button></div>
+<input id="gp-i" inputmode="numeric" placeholder="ID пользователя" value="${esc(gid)}">
+<div class="a2row"><button class="txtbtn on" id="gp-go">Выдать по ID</button><button class="txtbtn" id="gp-me">Выдать себе</button></div><div id="gp-r" class="m" style="margin-top:8px"></div>`;
+ const chips=()=>body.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===gplan));chips();
+ const reset=()=>{A('gp-go').dataset.arm='';A('gp-me').dataset.arm='';A('gp-go').textContent='Выдать по ID';A('gp-me').textContent='Выдать себе'};
+ body.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{gplan=b.dataset.p;reset();chips()});
+ A('gp-i').oninput=e=>{gid=e.target.value};
+ const run=async(self,btn,label)=>{
+  let id=0;if(!self){id=parseInt(A('gp-i').value,10);if(!(id>0))return toast('Введи ID')}
+  if(btn.dataset.arm!=='1'){reset();btn.dataset.arm='1';btn.textContent='Нажми ещё раз: '+PN[gplan];clearTimeout(armT);armT=setTimeout(reset,5000);return}
+  reset();
+  const r=await call('admin/grant_plan',self?{plan_id:gplan}:{plan_id:gplan,user_id:id});
+  if(r.status==='ok'){toast('Выдан '+PN[gplan]+(self?' тебе':': '+r.user_id));A('gp-r').textContent='Готово: '+PN[gplan]+' для '+r.user_id+(r.pro?' · осталось '+Math.round(r.pro.left)+' ед. лимита':'');stats();
+   if(self){try{PRO=Object.assign(PRO,r.pro);renderPro()}catch(e){}}}
+  else toast(r.reason==='no_user'?'Такого пользователя нет в базе':r.reason==='bad_id'?'Неверный ID':r.reason==='bad_plan'?'Неизвестный тариф':'Не вышло')};
+ A('gp-go').onclick=()=>run(false,A('gp-go'),'Выдать по ID');A('gp-me').onclick=()=>run(true,A('gp-me'),'Выдать себе')}
+function row(u){return `<div class="a2r"><div class="i"><b onclick="navigator.clipboard&&navigator.clipboard.writeText('${u.id}');toast('ID скопирован')">${u.id}</b>${u.pro?'<span class="a2g" style="color:#e8c36a">PRO</span>':''}${u.banned?'<span class="a2g" style="color:#f66">БАН</span>':''}<div class="m">был: ${ago(u.seen)} · с нами: ${u.first?ago(u.first):'—'}</div></div><button class="txtbtn" onclick="__a2gift(${u.id})">Тариф</button><button class="txtbtn" onclick="__a2ban(${u.id},${u.banned})">${u.banned?'Разбан':'Бан'}</button></div>`}
 async function vUsers(more){if(!more){off=0;body.innerHTML='<input id="us-q" inputmode="numeric" placeholder="Поиск по ID" value="'+esc(q)+'"><div id="us-l"></div><div id="us-m"></div>';
  A('us-q').oninput=e=>{q=e.target.value;clearTimeout(armT);armT=setTimeout(()=>vUsers(),350)}}
  const r=await call('admin/users',{q,offset:off});if(r.status!=='ok'){A('us-l').textContent='Ошибка';return}
