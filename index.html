@@ -2009,6 +2009,16 @@ body #mode-pill button{width:76px!important;font-size:14px!important}
 .message.has-file .fgc{animation:fgcIn .6s var(--lg-spring) .05s both}
 .message.has-file .fgc-cap{animation:fgcIn .5s ease .25s both}
 @media (prefers-reduced-motion:reduce){#att-prev .att-card,.message.has-file .fgc,.message.has-file .fgc-cap{animation:none}}
+/* Вложения: до 5 карточек в ряд, одинаково в поле ввода и в панели с клавиатурой */
+:root:root body #att-prev{display:none;align-items:center;gap:10px;width:auto;max-width:100%;padding:8px 10px;margin-bottom:8px;overflow-x:auto;overflow-y:hidden;border-radius:24px;background:var(--cl-card);border:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#att-prev::-webkit-scrollbar,#cmp .cmp-chip::-webkit-scrollbar{display:none}
+:root:root body #cmp .cmp-chip{padding:8px 10px;gap:10px;overflow-x:auto;overflow-y:hidden;border-radius:24px;scrollbar-width:none;max-width:100%}
+.att-item{position:relative;flex:none}
+.att-item .att-x{position:absolute;top:-4px;right:-4px;z-index:2;width:22px;height:22px;padding:0;border-radius:50%;border:0;font-size:11px;line-height:22px;text-align:center;background:#34353B;color:#F2F3F5;box-shadow:0 0 0 2px var(--cl-card,#1C1C1F);cursor:pointer}
+#att-prev .att-img img,#cmp .cmp-chip .att-img img{width:72px;height:72px;border-radius:20px;object-fit:cover;display:block}
+.att-item .fgc{animation:fgcIn .5s var(--lg-spring) both}
+.fgc-row{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.fgc-row .fgc{width:104px}
 /* Настройки: строки меню без стекла (плоская группа), кнопки-пилюли и активные вкладки сохраняют свой цвет и читаемый текст */
 :root:root body .st-grp .drow,:root:root body .st-grp .drow.pro{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root:root body :is(.st-acc,.st-up,.st-grp){background:var(--cl-card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
@@ -2122,7 +2132,7 @@ body #mode-pill button{width:76px!important;font-size:14px!important}
 <button id="down-btn" type="button" aria-label="Вниз"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
 <div id="hud-panel">
     <div id="att-prev"></div>
-    <input type="file" id="att-input" hidden accept="image/*,.pdf,.docx,.xlsx,.txt,.md,.csv,.json,.xml,.yml,.yaml,.log,.py,.js,.ts,.html,.css,.java,.c,.cpp,.cs,.go,.php,.sql,text/*">
+    <input type="file" id="att-input" hidden multiple accept="image/*,.pdf,.docx,.xlsx,.txt,.md,.csv,.json,.xml,.yml,.yaml,.log,.py,.js,.ts,.html,.css,.java,.c,.cpp,.cs,.go,.php,.sql,text/*">
     <div class="input-container">
         <div class="input-inner">
             <button id="att-btn" type="button" aria-label="Прикрепить"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2868,10 +2878,13 @@ function addToHistory(text, sender, time, img, visual, animate, file) {
         if (cap){ const sp = document.createElement('div'); sp.className = 'cap'; sp.textContent = cap; msg.appendChild(sp); }
     } else if (rich && rich.any) { msg.appendChild(rich.frag); if (rich.blocks) row.classList.add('has-codeblk'); }
     else msg.textContent = text;
-    if (file && file.id){
-        msg.classList.add('has-file'); msg._file = file;
+    const files = Array.isArray(file) ? file.filter(f => f && f.id) : (file && file.id ? [file] : []);
+    if (files.length){
+        msg.classList.add('has-file'); msg._file = files[0];
         const cap = String(text || '').replace(/^📎[^\n]*\n?/, '');
-        msg.textContent = ''; msg.appendChild(fgCard(file));
+        msg.textContent = '';
+        if (files.length === 1){ const c1 = fgCard(files[0]); c1._f = files[0]; msg.appendChild(c1); }
+        else { const row1 = document.createElement('div'); row1.className = 'fgc-row'; files.forEach(f => { const c = fgCard(f); c._f = f; row1.appendChild(c); }); msg.appendChild(row1); }
         if (cap){ const d = document.createElement('div'); d.className = 'fgc-cap'; d.textContent = cap; msg.appendChild(d); }
     }
 
@@ -2882,7 +2895,7 @@ function addToHistory(text, sender, time, img, visual, animate, file) {
         msg.classList.add('has-copy');
         const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'copy-btn'; cb.setAttribute('aria-label', 'Копировать'); cb.innerHTML = COPY_ICON; cb._text = body; msg.appendChild(cb);
     }
-    if (sender === 'user' && body && !(img && img.thumb) && !(file && file.id) && (body.length > 600 || body.split('\n').length > 10)) msg.classList.add('msg-collapsed');
+    if (sender === 'user' && body && !(img && img.thumb) && !files.length && (body.length > 600 || body.split('\n').length > 10)) msg.classList.add('msg-collapsed');
     if (visual && typeof visual.code === 'string' && (visual.type === 'html' || visual.type === 'svg')) attachVis(row, msg, visual);
     const tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = time === undefined ? nowTime() : time;
     col.appendChild(lbl); col.appendChild(msg);
@@ -5247,10 +5260,12 @@ async function openFile(f){
             await loadScript(XLSX_URL);
             const wb = XLSX.read(await blob.arrayBuffer(), { type: 'array' });
             fvFrame(wb.SheetNames.slice(0, 5).map(n => '<h3>' + escH(n) + '</h3>' + XLSX.utils.sheet_to_html(wb.Sheets[n], { header: '', footer: '' })).join(''));
+        } else if (f.kind === 'image'){
+            fvUrl = URL.createObjectURL(blob); const im = document.createElement('img'); im.src = fvUrl; im.style.cssText = 'max-width:100%;border-radius:12px;display:block;margin:0 auto'; body.appendChild(im);
         } else note('Предпросмотр для этого типа недоступен.');
     } catch(e){ note('Не удалось открыть файл. Проверь соединение и попробуй ещё раз.'); }
 }
-chatHistory.addEventListener('click', e => { const m = e.target.closest('.message.has-file'); if (m && m._file && !e.target.closest('.copy-btn')) openFile(m._file); });
+chatHistory.addEventListener('click', e => { const m = e.target.closest('.message.has-file'); if (m && m._file && !e.target.closest('.copy-btn')){ const cd = e.target.closest('.fgc'); openFile((cd && cd._f) || m._file); } });
 $('fv-close').addEventListener('click', closeFile);
 $('fv-copy').addEventListener('click', () => copyText(fvText, $('fv-copy')));
 addEventListener('keydown', e => { if (e.key === 'Escape') closeFile(); });
@@ -5281,22 +5296,29 @@ function fgCard(file){
     c.querySelector('.fgc-s').textContent = sz;
     return c;
 }
-let ATT = null;
+let ATTS = []; const MAX_ATTS = 5;   // до 5 вложений в одном сообщении
 const TEXT_EXT = ['txt','md','csv','json','xml','yml','yaml','log','py','js','ts','html','css','java','c','cpp','cs','go','php','sql','ini','toml','sh'];
 const attInput = $('att-input');
+function attCards(box){   // одни и те же карточки в поле ввода и в панели с клавиатурой
+    box.innerHTML = '';
+    ATTS.forEach((a, i) => {
+        const w = document.createElement('div'); w.className = 'att-item';
+        if (a.kind === 'image'){ w.classList.add('att-img'); const im = document.createElement('img'); im.src = a.preview; im.alt = ''; w.appendChild(im); }
+        else { const fc = fgCard({ name: a.name, size: a.size || 0 }); fc.classList.add('fgc-sm'); w.appendChild(fc); }
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'att-x'; x.dataset.i = i; x.setAttribute('aria-label', 'Убрать'); x.textContent = '✕'; w.appendChild(x);
+        box.appendChild(w);
+    });
+}
 function renderAtt(){
     const p = $('att-prev');
-    if (!ATT){ p.style.display = 'none'; p.classList.remove('files'); p.innerHTML = ''; syncBody(); return; }
-    p.style.display = 'flex';
-    if (ATT.kind !== 'image'){
-        p.classList.add('files'); p.innerHTML = '<div class="att-card"></div><button type="button" id="att-x" aria-label="Убрать">✕</button>';
-        const fc = fgCard({ name: ATT.name, size: ATT.data ? Math.round(String(ATT.data).length * 0.75) : (ATT.text ? ATT.text.length : 0) }); fc.classList.add('fgc-sm');
-        p.querySelector('.att-card').appendChild(fc); syncBody(); return;
-    }
-    p.classList.remove('files');
-    p.innerHTML = (ATT.kind === 'image' ? `<img src="${ATT.preview}" alt="">` : '<span class="att-ic">📎</span>') + '<span class="att-name"></span><button type="button" id="att-x" aria-label="Убрать">✕</button>';
-    p.querySelector('.att-name').textContent = ATT.name;
-    syncBody();
+    if (!ATTS.length){ p.style.display = 'none'; p.innerHTML = ''; syncBody(); cmpChip(); return; }
+    p.style.display = 'flex'; attCards(p); syncBody(); cmpChip();
+}
+function attPayload(a){
+    return a.kind === 'image' ? { kind: 'image', mime: a.mime, name: a.name, data: a.data }
+        : a.kind === 'html' ? { kind: 'html', name: a.name, text: a.text }
+        : (a.kind === 'pdf' || a.kind === 'docx' || a.kind === 'xlsx') ? { kind: a.kind, name: a.name, data: a.data }
+        : { kind: 'text', name: a.name, text: a.text };
 }
 function loadImage(file){ return new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => { URL.revokeObjectURL(url); res(im); }; im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); }; im.src = url; }); }
 function drawScaled(im, max){
@@ -5316,31 +5338,42 @@ async function prepImage(file){
 }
 function readB64(file){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('read')); r.readAsDataURL(file); }); }
 $('att-btn').addEventListener('click', () => { if (!isSending) attInput.click(); });
-$('att-prev').addEventListener('click', e => { if (e.target.closest('#att-x')){ ATT = null; renderAtt(); } });
-attInput.addEventListener('change', async () => {
-    const f = attInput.files && attInput.files[0]; attInput.value = '';
-    if (!f) return;
+$('att-prev').addEventListener('click', e => { const b = e.target.closest('.att-x'); if (b){ ATTS.splice(+b.dataset.i, 1); renderAtt(); } });
+async function readAttachment(f){
     try {
         const name = (f.name || 'file').slice(0, 80), ext = (name.split('.').pop() || '').toLowerCase();
-        if (f.type.startsWith('image/')) ATT = await prepImage(f);
+        let a;
+        if (f.type.startsWith('image/')) a = await prepImage(f);
         else if (f.type === 'application/pdf' || ext === 'pdf'){
-            if (f.size > 4 * 1024 * 1024){ toast('PDF больше 4 МБ'); return; }
-            ATT = { kind: 'pdf', name, data: await readB64(f) };
+            if (f.size > 4 * 1024 * 1024){ toast('PDF «' + name + '» больше 4 МБ'); return null; }
+            a = { kind: 'pdf', name, data: await readB64(f) };
         } else if (ext === 'docx' || ext === 'xlsx'){
-            if (f.size > 4 * 1024 * 1024){ toast('Файл больше 4 МБ'); return; }
-            ATT = { kind: ext, name, data: await readB64(f) };
+            if (f.size > 4 * 1024 * 1024){ toast('Файл «' + name + '» больше 4 МБ'); return null; }
+            a = { kind: ext, name, data: await readB64(f) };
         } else if (ext === 'doc' || ext === 'xls'){
-            toast('Старые форматы .doc и .xls не поддерживаются. Сохрани как .docx или .xlsx'); return;
+            toast('Старые форматы .doc и .xls не поддерживаются. Сохрани как .docx или .xlsx'); return null;
         } else if (ext === 'html' || ext === 'htm'){
-            if (f.size > 400 * 1024){ toast('HTML больше 400 КБ'); return; }
-            ATT = { kind: 'html', name, text: (await f.text()).slice(0, 100001) };
+            if (f.size > 400 * 1024){ toast('HTML «' + name + '» больше 400 КБ'); return null; }
+            a = { kind: 'html', name, text: (await f.text()).slice(0, 100001) };
         } else if (f.type.startsWith('text/') || TEXT_EXT.includes(ext)){
-            if (f.size > 1024 * 1024){ toast('Файл больше 1 МБ'); return; }
-            ATT = { kind: 'text', name, text: (await f.text()).slice(0, 30000) };
-        } else { toast('Поддерживаются фото, PDF, Word, Excel и текстовые файлы'); return; }
-        if (ATT && ATT.kind !== 'image') ATT.size = f.size;
-        renderAtt();
-    } catch(e){ toast('Не удалось прочитать файл'); }
+            if (f.size > 1024 * 1024){ toast('Файл «' + name + '» больше 1 МБ'); return null; }
+            a = { kind: 'text', name, text: (await f.text()).slice(0, 30000) };
+        } else { toast('Поддерживаются фото, PDF, Word, Excel и текстовые файлы'); return null; }
+        if (a.kind !== 'image') a.size = f.size;
+        return a;
+    } catch(e){ toast('Не удалось прочитать файл'); return null; }
+}
+attInput.addEventListener('change', async () => {
+    const list = Array.from(attInput.files || []); attInput.value = '';
+    if (!list.length) return;
+    for (const f of list){
+        if (ATTS.length >= MAX_ATTS){ toast('Можно прикрепить до ' + MAX_ATTS + ' файлов'); break; }
+        const a = await readAttachment(f); if (!a) continue;
+        const tot = ATTS.reduce((n, x) => n + (x.data ? x.data.length : 0) + (x.text ? x.text.length : 0), 0) + (a.data ? a.data.length : 0) + (a.text ? a.text.length : 0);
+        if (tot > 9e6){ toast('Слишком большой общий размер файлов'); break; }
+        ATTS.push(a);
+    }
+    renderAtt();
 });
 
 // вставка длинного HTML-кода в поле ввода (maxlength=500) -> превращаем в вложение для импорта
@@ -5348,7 +5381,8 @@ input.addEventListener('paste', e => {
     const t = (e.clipboardData && e.clipboardData.getData('text')) || '';
     if (t.length > 500 && /<(!doctype html|html)\b/i.test(t.slice(0, 2500))){  // код может идти после слов или в блоке ```html
         e.preventDefault();
-        ATT = { kind: 'html', name: 'вставленный-код.html', text: t.slice(0, 100001) };
+        if (ATTS.length >= MAX_ATTS){ toast('Можно прикрепить до ' + MAX_ATTS + ' файлов'); return; }
+        ATTS.push({ kind: 'html', name: 'вставленный-код.html', text: t.slice(0, 100001), size: t.length });
         renderAtt();
     }
 });
@@ -5411,11 +5445,11 @@ function setStopMode(on){
 async function sendMessage(text, opts) {
     opts = opts || {};
     const silent = !!opts.silent;
-    if ((!text && !ATT) || isSending) return;
-    if (!silent && ATT && ATT.kind === 'html' && editTarget) setEditTarget(null);  // новый html в режиме правки = новый импорт
-    if (!silent && ATT && editTarget && ATT.kind !== 'image'){ botSay('В режиме правки можно прикрепить только фото. Остальное опиши текстом'); return; }
-    const att = silent ? null : ATT; if (!silent){ ATT = null; renderAtt(); }
-    const shown = att ? ((att.kind === 'image' ? '🖼 Фото' : '📎 ' + att.name) + (text ? '\n' + text : '')) : text;
+    if ((!text && !ATTS.length) || isSending) return;
+    if (!silent && ATTS.some(a => a.kind === 'html') && editTarget) setEditTarget(null);  // новый html в режиме правки = новый импорт
+    if (!silent && ATTS.length && editTarget && (ATTS.length > 1 || ATTS[0].kind !== 'image')){ botSay('В режиме правки можно прикрепить одно фото. Остальное опиши текстом'); return; }
+    const atts = silent ? [] : ATTS.slice(); const att = atts[0] || null; if (!silent){ ATTS = []; renderAtt(); }
+    const shown = att ? ((atts.length > 1 ? '📎 ' + atts.map((a, i) => a.kind === 'image' ? 'Фото ' + (i + 1) : a.name).join(', ') : att.kind === 'image' ? '🖼 Фото' : '📎 ' + att.name) + (text ? '\n' + text : '')) : text;
 
     if (text.toLowerCase() === '/admin' && userId() === ADMIN_ID) {
         input.value = ''; autoGrow(); $('cnt').textContent = '0'; syncHud();
@@ -5424,10 +5458,11 @@ async function sendMessage(text, opts) {
     }
 
     isSending = true;
-    const imgInfo = att && att.kind === 'image' ? { id: att.id, thumb: att.thumb } : null;
+    const imgInfo = atts.length === 1 && att.kind === 'image' ? { id: att.id, thumb: att.thumb } : null;
     if (imgInfo) IMGDB.put(att.id, att.view);
-    const fileInfo = att && att.kind !== 'image' ? { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: att.name, size: att.size || 0, kind: att.kind === 'html' ? 'text' : att.kind } : null;
-    if (fileInfo) IMGDB.put(fileInfo.id, attToBlob(att));
+    const mkFile = (a, i) => ({ id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + i, name: a.kind === 'image' ? 'Фото ' + (i + 1) + '.jpg' : a.name, size: a.size || 0, kind: a.kind === 'html' ? 'text' : a.kind });
+    const fileInfo = atts.length === 1 ? (att.kind !== 'image' ? mkFile(att, 0) : null) : (atts.length ? atts.map(mkFile) : null);
+    [].concat(fileInfo || []).forEach((f, i) => IMGDB.put(f.id, atts[i].kind === 'image' ? atts[i].view : attToBlob(atts[i])));
     if (!silent){ addToHistory(shown, 'user', undefined, imgInfo, null, false, fileInfo); input.value = ''; autoGrow(); $('cnt').textContent = '0'; syncHud(); }
     input.readOnly = true;
     sendBtn.disabled = true;
@@ -5442,7 +5477,7 @@ async function sendMessage(text, opts) {
     if (editing && att && att.kind === 'image'){
         let photoUrl = null;
         try { photoUrl = await edUploadPhoto('data:image/jpeg;base64,' + att.data); } catch (_) {}
-        if (!photoUrl){ ATT = att; renderAtt(); botSay('Не получилось загрузить фото. Попробуй ещё раз'); endSend(); return; }
+        if (!photoUrl){ ATTS = atts; renderAtt(); botSay('Не получилось загрузить фото. Попробуй ещё раз'); endSend(); return; }
         reqText = (text ? text + '\n\n' : 'Вставь это фото в проект туда, где оно уместно.\n\n')
             + 'Фото для вставки: ' + photoUrl + (att.w && att.h ? ' (' + att.w + '×' + att.h + ' px)' : '') + '. Используй именно эту ссылку в src, не вставляй картинку в код целиком.';
     }
@@ -5617,7 +5652,7 @@ async function sendMessage(text, opts) {
         hideTyping();
         if (live && live.row && live.row.parentNode) live.row.parentNode.removeChild(live.row);
         if (char === 'astro') hideBubble(); else Hologram.react('happy', 'idle', 1500);
-        if (att && !ATT){ ATT = att; renderAtt(); }
+        if (atts.length && !ATTS.length){ ATTS = atts; renderAtt(); }
         toast('Остановлено');
         if (live && appMode === 'code'){ addToHistory('Остановлено. Если проект уже начал собираться, прогресс сохранён: нажми «Продолжить», и я допишу с того места.', 'bot'); addResumeBtn(); }
     };
@@ -5671,7 +5706,8 @@ async function sendMessage(text, opts) {
                 last_visual: editing ? { type: editing.type, code: editing.code, pid: editing.pid } : lastVisual,
                 edit_project: !!editing,
                 build_choice: silent ? (opts.choice || '') : '',
-                attachment: reqAtt ? (att.kind === 'image' ? { kind: 'image', mime: att.mime, name: att.name, data: att.data } : att.kind === 'html' ? { kind: 'html', name: att.name, text: att.text } : (att.kind === 'pdf' || att.kind === 'docx' || att.kind === 'xlsx') ? { kind: att.kind, name: att.name, data: att.data } : { kind: 'text', name: att.name, text: att.text }) : null,
+                attachment: reqAtt ? attPayload(reqAtt) : null,
+                attachments: (reqAtt && atts.length > 1) ? atts.map(attPayload) : undefined,
                 history: historyText,
                 init_data: (tg && tg.initData) || ''
             })
@@ -5704,7 +5740,7 @@ async function sendMessage(text, opts) {
             if (char === 'astro') hideBubble(); else Hologram.react(er.emotion || 'sad', 'idle');
             addToHistory(er.text || 'Не получилось собрать проект.', 'bot');
             if (er.paused) addResumeBtn();   // остановились на лимите: черновик сохранён, кнопка допишет с того же места
-            if (att && !ATT){ ATT = att; renderAtt(); }
+            if (atts.length && !ATTS.length){ ATTS = atts; renderAtt(); }
             return;
         }
 
@@ -5737,7 +5773,7 @@ async function sendMessage(text, opts) {
         if (response.status === 429){
             hideTyping();
             addToHistory(data.text || 'Подожди пару секунд…', 'bot');
-            if (att && !ATT){ ATT = att; renderAtt(); }
+            if (atts.length && !ATTS.length){ ATTS = atts; renderAtt(); }
             input.readOnly = false; sendBtn.disabled = false; refocus(); isSending = false;
             return;
         }
@@ -5758,7 +5794,7 @@ async function sendMessage(text, opts) {
             hideTyping();
             if (char === 'astro') hideBubble(); else Hologram.react('sad', 'idle');
             addToHistory(`Ошибка: ${error.message}`, 'bot');
-            if (att && !ATT){ ATT = att; renderAtt(); }
+            if (atts.length && !ATTS.length){ ATTS = atts; renderAtt(); }
         }
     } finally {
         sendAbort = null; setStopMode(false);
@@ -5830,10 +5866,8 @@ function cmpSyncStyle(geo){
 }
 function cmpChip(){
     const c = $('cmp-chip');
-    if (!ATT){ c.className = 'cmp-chip'; c.innerHTML = ''; return; }
-    c.className = 'cmp-chip on';
-    c.innerHTML = (ATT.kind === 'image' ? `<img src="${ATT.preview}" alt="">` : '<span>📎</span>') + '<span class="n"></span><button type="button" class="x" aria-label="Убрать">✕</button>';
-    c.querySelector('.n').textContent = ATT.name;
+    if (!ATTS.length){ c.className = 'cmp-chip'; c.innerHTML = ''; return; }
+    c.className = 'cmp-chip on'; attCards(c);
 }
 function cmpPad(){ document.documentElement.style.setProperty('--hud-h', ($('hud-panel').offsetHeight + 8 + kbEst + 60) + 'px'); }
 function cmpTop(){ cmp.style.setProperty('--cmp-top', (cmpHtop - kbEst - 8) + 'px'); }
@@ -5908,7 +5942,7 @@ function closeCmp(sending){
 }
 function cmpSend(){
     const t = cmpIn.value.trim();
-    if (!t && !ATT) return;
+    if (!t && !ATTS.length) return;
     cmpIn.value = ''; closeCmp(true);
     sendMessage(t);
 }
@@ -5918,7 +5952,7 @@ cmpIn.addEventListener('blur', () => {
     if (!cmpOpen || Date.now() - cmpOpenedAt > 1200) return;
     setTimeout(() => { if (cmpOpen && document.activeElement !== cmpIn){ try { cmpIn.focus({ preventScroll: true }); } catch (e) {} } }, 30);
 });
-$('cmp-chip').addEventListener('click', e => { if (e.target.closest('.x')){ ATT = null; cmpChip(); } });
+$('cmp-chip').addEventListener('click', e => { const b = e.target.closest('.att-x'); if (b){ ATTS.splice(+b.dataset.i, 1); renderAtt(); } });
 $('cmp-att').addEventListener('click', () => { closeCmp(); attInput.click(); });   // закрываем панель и сразу открываем выбор файла
 cmpIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); cmpSend(); } else if (e.key === 'Escape') closeCmp(); });
 $('cmp-send').addEventListener('click', cmpSend);
@@ -6741,7 +6775,7 @@ window.adminUnban = adminUnban;
 const A=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ago=t=>{if(!t)return '—';const d=Math.floor(Date.now()/1000)-t;return d<60?'сейчас':d<3600?Math.floor(d/60)+' мин':d<86400?Math.floor(d/3600)+' ч':Math.floor(d/86400)+' дн'};
-let tab='users',off=0,q='',aud='all',tmr,pollT,armT,armed=false,body=A('a2-body');
+let tab='users',off=0,q='',paidOnly=false,aud='all',tmr,pollT,armT,armed=false,body=A('a2-body');
 const call=async(p,x)=>{try{return await tgPost(p,x)}catch(e){toast('Нет связи');return {}}};
 async function stats(){const r=await call('admin/stats');if(r.status==='ok')A('a2-st').textContent=`Всего: ${r.total} · Онлайн: ${r.online} · Pro: ${r.pro_active||0}`}
 window.openAdmin=function(){A('a2').classList.add('open');setTab('users');clearInterval(tmr);tmr=setInterval(stats,5000);stats()};
@@ -6761,7 +6795,24 @@ function vGrant(){
 <div class="a2row"><button class="txtbtn" data-p="now">NOW</button><button class="txtbtn" data-p="pro">Pro</button></div>
 <div class="a2row"><button class="txtbtn" data-p="pro_plus">Pro Plus</button><button class="txtbtn" data-p="maximum">Maximum</button></div>
 <input id="gp-i" inputmode="numeric" placeholder="ID пользователя" value="${esc(gid)}">
-<div class="a2row"><button class="txtbtn on" id="gp-go">Выдать по ID</button><button class="txtbtn" id="gp-me">Выдать себе</button></div><div id="gp-r" class="m" style="margin-top:8px"></div>`;
+<div class="a2row"><button class="txtbtn on" id="gp-go">Выдать по ID</button><button class="txtbtn" id="gp-me">Выдать себе</button></div><div id="gp-r" class="m" style="margin:8px 0 18px"></div>
+<div class="m" style="margin-bottom:8px">Забрать единицы лимита (ID берётся из поля выше)</div>
+<input id="tk-n" inputmode="numeric" placeholder="Сколько единиц забрать">
+<div class="a2row"><button class="txtbtn" id="tk-go">Забрать у ID</button><button class="txtbtn" id="tk-me">Забрать у себя</button></div>
+<div class="a2row"><button class="txtbtn" id="tk-all">Обнулить у ID</button><button class="txtbtn" id="tk-allme">Обнулить у себя</button></div><div id="tk-r" class="m" style="margin-top:8px"></div>`;
+ const TK={ 'tk-go':'Забрать у ID','tk-me':'Забрать у себя','tk-all':'Обнулить у ID','tk-allme':'Обнулить у себя' };
+ const resetT=()=>Object.keys(TK).forEach(k=>{A(k).dataset.arm='';A(k).textContent=TK[k]});
+ const take=async(btn,self,all)=>{
+  let id=0;if(!self){id=parseInt(A('gp-i').value,10);if(!(id>0))return toast('Введи ID')}
+  const n=parseInt(A('tk-n').value,10);if(!all&&!(n>0))return toast('Введи, сколько единиц забрать');
+  if(btn.dataset.arm!=='1'){resetT();btn.dataset.arm='1';btn.textContent='Нажми ещё раз';clearTimeout(armT);armT=setTimeout(resetT,5000);return}
+  resetT();
+  const x=all?{all:true}:{units:n};if(!self)x.user_id=id;
+  const r=await call('admin/take_units',x);
+  if(r.status==='ok'){toast('Забрано '+r.taken+' ед.');A('tk-r').textContent='У '+r.user_id+' осталось '+r.left+' ед. лимита';stats();if(self){try{PRO=Object.assign(PRO,r.pro);renderPro()}catch(e){}}}
+  else toast(r.reason==='no_pro'?'У него нет тарифа':r.reason==='bad_id'?'Неверный ID':r.reason==='bad_units'?'Неверное число':'Не вышло')};
+ A('tk-go').onclick=()=>take(A('tk-go'),false,false);A('tk-me').onclick=()=>take(A('tk-me'),true,false);
+ A('tk-all').onclick=()=>take(A('tk-all'),false,true);A('tk-allme').onclick=()=>take(A('tk-allme'),true,true);
  const chips=()=>body.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===gplan));chips();
  const reset=()=>{A('gp-go').dataset.arm='';A('gp-me').dataset.arm='';A('gp-go').textContent='Выдать по ID';A('gp-me').textContent='Выдать себе'};
  body.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{gplan=b.dataset.p;reset();chips()});
@@ -6775,10 +6826,13 @@ function vGrant(){
    if(self){try{PRO=Object.assign(PRO,r.pro);renderPro()}catch(e){}}}
   else toast(r.reason==='no_user'?'Такого пользователя нет в базе':r.reason==='bad_id'?'Неверный ID':r.reason==='bad_plan'?'Неизвестный тариф':'Не вышло')};
  A('gp-go').onclick=()=>run(false,A('gp-go'),'Выдать по ID');A('gp-me').onclick=()=>run(true,A('gp-me'),'Выдать себе')}
-function row(u){return `<div class="a2r"><div class="i"><b onclick="navigator.clipboard&&navigator.clipboard.writeText('${u.id}');toast('ID скопирован')">${u.id}</b>${u.pro?'<span class="a2g" style="color:#e8c36a">PRO</span>':''}${u.banned?'<span class="a2g" style="color:#f66">БАН</span>':''}<div class="m">был: ${ago(u.seen)} · с нами: ${u.first?ago(u.first):'—'}</div></div><button class="txtbtn" onclick="__a2gift(${u.id})">Тариф</button><button class="txtbtn" onclick="__a2ban(${u.id},${u.banned})">${u.banned?'Разбан':'Бан'}</button></div>`}
-async function vUsers(more){if(!more){off=0;body.innerHTML='<input id="us-q" inputmode="numeric" placeholder="Поиск по ID" value="'+esc(q)+'"><div id="us-l"></div><div id="us-m"></div>';
+const fdate=t=>{const d=new Date(t*1000);return d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')};
+function row(u){return `<div class="a2r"><div class="i"><b onclick="navigator.clipboard&&navigator.clipboard.writeText('${u.id}');toast('ID скопирован')">${u.id}</b>${u.pro?'<span class="a2g" style="color:#e8c36a">'+esc(u.plan||'PRO')+'</span>':(u.plan?'<span class="a2g" style="color:#8e8f96">'+esc(u.plan)+' (не активен)</span>':'')}${u.banned?'<span class="a2g" style="color:#f66">БАН</span>':''}${u.plan?'<div class="m">осталось <b>'+u.left+'</b> ед. лимита'+(u.exp?' · до '+fdate(u.exp):'')+'</div>':''}<div class="m">был: ${ago(u.seen)} · с нами: ${u.first?ago(u.first):'—'}</div></div><button class="txtbtn" onclick="__a2gift(${u.id})">Тариф</button><button class="txtbtn" onclick="__a2ban(${u.id},${u.banned})">${u.banned?'Разбан':'Бан'}</button></div>`}
+async function vUsers(more){if(!more){off=0;body.innerHTML='<input id="us-q" inputmode="numeric" placeholder="Поиск по ID" value="'+esc(q)+'"><div class="a2row"><button class="txtbtn" id="us-all">Все</button><button class="txtbtn" id="us-paid">С тарифом</button></div><div id="us-l"></div><div id="us-m"></div>';
+ const pc=()=>{A('us-all').classList.toggle('on',!paidOnly);A('us-paid').classList.toggle('on',paidOnly)};pc();
+ A('us-all').onclick=()=>{paidOnly=false;pc();vUsers()};A('us-paid').onclick=()=>{paidOnly=true;pc();vUsers()};
  A('us-q').oninput=e=>{q=e.target.value;clearTimeout(armT);armT=setTimeout(()=>vUsers(),350)}}
- const r=await call('admin/users',{q,offset:off});if(r.status!=='ok'){A('us-l').textContent='Ошибка';return}
+ const r=await call('admin/users',{q,offset:off,paid_only:paidOnly});if(r.status!=='ok'){A('us-l').textContent='Ошибка';return}
  A('us-l').insertAdjacentHTML('beforeend',r.list.map(row).join('')||(off?'':'<div class="m">Никого нет</div>'));
  off+=r.list.length;A('us-m').innerHTML=off<r.total?`<button class="txtbtn" style="width:100%;margin-top:8px" id="us-more">Ещё (${r.total-off})</button>`:'';
  const mb=A('us-more');if(mb)mb.onclick=()=>vUsers(true)}
