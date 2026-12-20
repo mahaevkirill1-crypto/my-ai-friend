@@ -4445,7 +4445,14 @@ function applyModeGate(){
     pill.style.setProperty('--i', ['chat', 'code'].indexOf(appMode));
     pill.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === appMode));
 }
+const NOW_CODE_TEXT = 'На тарифе NOW режим Code недоступен. Перейди на Pro или выше, чтобы открыть его.';
+let nowCodeMsgAt = 0;
 function setMode(m, quiet){
+    if (m === 'code' && PRO.active && PRO.plan_id === 'now'){   // NOW: в Code нельзя даже зайти и писать, объясняем в чате
+        if (appMode === 'code'){ appMode = 'chat'; applyModeGate(); }
+        if (Date.now() - nowCodeMsgAt > 3000){ nowCodeMsgAt = Date.now(); try { botSay(NOW_CODE_TEXT); } catch (e) { toast(NOW_CODE_TEXT); } }
+        applyModeGate(); return;
+    }
     if (m === appMode) return;
     if (isSending){ toast('Подожди, ответ ещё печатается'); return; }
     tap();
