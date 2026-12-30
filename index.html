@@ -5693,7 +5693,6 @@ async function sendMessage(text, opts) {
             // режим правки (diff): живого iframe не было, итог приходит целиком, поэтому заменяем черновой пузырь готовым
             if (live && vis && !live.vis){ if (live.row.parentNode) live.row.parentNode.removeChild(live.row); live = null; }
             if (live) liveFinish(live, outText, vis); else addToHistory(outText, 'bot', undefined, null, vis, true);
-    if (vis && vis.type === 'html' && String(vis.code || '').length > 1500 && window.showChannelPromo) window.showChannelPromo();   // окно канала только после реальной сборки
             if (Array.isArray(data.choices) && data.choices.length) addChoices(data.choices, text);
             if (data.imported && vis) setEditTarget(vis);  // после импорта следующее сообщение — правка этого проекта
             if (!silent) chatHistoryForServer.push({ sender: 'user', text: shown, img: imgInfo || undefined, file: fileInfo || undefined });
@@ -7218,8 +7217,8 @@ function hsThinkEnd(row){row.remove()}
 </style>
 <div id="ch" role="dialog" aria-modal="true" aria-label="Подписка на канал">
   <div class="ch-ico" aria-hidden="true"><span class="em">📣</span></div>
-  <h2 class="ch-title">Понравилась сборка?</h2>
-  <p class="ch-sub">Заходи в наш канал с новостями: там новые функции, обновления и идеи, что ещё можно создать.</p>
+  <h2 class="ch-title">Не пропускайте новости!</h2>
+  <p class="ch-sub">Подпишитесь на наш канал, чтобы первыми узнавать о новых функциях, обновлениях и идеях для ваших проектов.</p>
   <button class="ch-btn" id="ch-go" type="button">Подписаться</button>
   <button class="ch-later" id="ch-later" type="button">Позже</button>
 </div>
@@ -7276,20 +7275,15 @@ function hsThinkEnd(row){row.remove()}
   }
   function cycle(){ if (done) return; morph(WORDS[i % WORDS.length]); i++; timer = setTimeout(cycle, 1900); }
 
-  // окно «Подпишись на канал»: один раз, сразу после «Начать»
+  // окно «Подпишись на канал»: один раз новым пользователям, сразу после «Начать»
   const CHANNEL_URL = 'https://t.me/HoloFriendNews';
   const chEl = document.getElementById('ch');
-  function chClose(){ if (!chEl) return; chEl.classList.add('out'); setTimeout(() => chEl.classList.remove('open', 'show', 'out'), 320); }
-  function chOpen(){ if (!chEl) return; chEl.classList.add('open'); setTimeout(() => chEl.classList.add('show'), 60); }
-  // окно канала показываем один раз, через пару секунд после первой удачной сборки; если сборки не было (отказ, ошибка, нет доступа), окна нет
-  window.showChannelPromo = function(){
-    try { if (localStorage.getItem('hf_ch_promo')) return; } catch (_) {}
-    setTimeout(() => {
-      if (document.querySelector('.overlay.open, #pro.open, #visview.open, #ch.open')) return;   // не перебиваем другие окна, покажем в следующий раз
-      try { localStorage.setItem('hf_ch_promo', '1'); } catch (_) {}
-      chOpen();
-    }, 2500);
-  };
+  function chClose(){ if (!chEl) return; chEl.classList.add('out'); setTimeout(() => { chEl.classList.remove('open', 'show', 'out'); tutOpen(); }, 320); }
+  function chOpen(){
+    try { if (!chEl || localStorage.getItem('hf_ch_promo')) { tutOpen(); return; } localStorage.setItem('hf_ch_promo', '1'); } catch (_) {}
+    if (!chEl) return;
+    chEl.classList.add('open'); setTimeout(() => chEl.classList.add('show'), 60);
+  }
   // обучающее окно «Создай свой первый сайт»: один раз сразу после «Начать»
   const tutEl = document.getElementById('tut');
   function tutClose(){ if (tutEl) tutEl.classList.remove('open'); }
@@ -7317,7 +7311,7 @@ function hsThinkEnd(row){row.remove()}
     try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); } catch (_) {}
     el.classList.add('fade');
     try { if (typeof gateOn === 'function' && gateOn()) openPayGate(); } catch (_) {}   // окно оплаты (выключено: PAY_GATE = false)
-    setTimeout(tutOpen, 520);   // после «Начать» сначала обучающее окно, окно канала только после первой удачной сборки
+    chOpen();   // после «Начать» сначала окно канала, после его закрытия обучающее окно
     setTimeout(() => { el.classList.remove('open'); el.classList.remove('fade'); }, 480);
   }
   document.getElementById('nm-go').addEventListener('click', start);
